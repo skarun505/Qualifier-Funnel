@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #14213D;
+  --rule: #D9DEE8;
+  --pass: #0F7B4F;
+  --stop: #B3261E;
+  --accent: #14213D;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-rule: var(--rule);
+  --color-pass: var(--pass);
+  --color-stop: var(--stop);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", Arial, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ibm-plex-sans), "IBM Plex Sans", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.accent-abyb {
+  --accent: #97144D;
+}
+
+.accent-bandhan {
+  --accent: #C2410C;
+}
+
+.accent-tata {
+  --accent: #1D4E89;
+}
+
+.accent-kotak {
+  --accent: #B91C1C;
+}
+
+.accent-hdfc {
+  --accent: #004C8F;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
