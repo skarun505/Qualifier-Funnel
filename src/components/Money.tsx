@@ -1,4 +1,5 @@
 import type { Program } from "@/lib/types";
+import { FeeAssurance } from "./FeeAssurance";
 
 export function Money({ program }: { program: Program }) {
   return (
@@ -9,6 +10,9 @@ export function Money({ program }: { program: Program }) {
       >
         Fees, Refunds &amp; Stipends
       </h2>
+      <div className="mb-5">
+        <FeeAssurance />
+      </div>
       <div className="divide-y divide-rule border-t border-b border-rule">
         <div className="py-3.5">
           <p className="text-xs font-medium uppercase tracking-wider text-ink/60">

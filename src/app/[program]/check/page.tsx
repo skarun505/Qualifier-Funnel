@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProgram, programs, toPublicQuestions } from "@/programs";
 import { Quiz } from "@/components/Quiz";
+import { FeeAssurance } from "@/components/FeeAssurance";
 
 export function generateStaticParams() {
   return programs.map((p) => ({ program: p.slug }));
@@ -36,6 +37,7 @@ export default async function ProgramCheckPage({
           Back to program details
         </Link>
       </div>
+      <FeeAssurance compact />
       <Quiz
         slug={program.slug}
         bank={program.bank}

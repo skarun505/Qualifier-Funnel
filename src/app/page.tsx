@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { programs } from "@/programs";
+import { FeeAssurance } from "@/components/FeeAssurance";
 
 export default function HomePage() {
   return (
@@ -15,6 +16,9 @@ export default function HomePage() {
           Select a program to review key facts and check your basic eligibility
           before applying.
         </p>
+        <div className="mt-5">
+          <FeeAssurance />
+        </div>
       </header>
 
       <ul className="divide-y divide-rule border-b border-rule">
