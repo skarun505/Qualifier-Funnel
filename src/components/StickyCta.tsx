@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 
 export function StickyCta({ slug }: { slug: string }) {
-  const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    setSearch(window.location.search || "");
-  }, []);
+  const search = useSyncExternalStore(
+    noopSubscribe,
+    () => window.location.search || "",
+    () => ""
+  );
 
   const href = `/${slug}/check${search}`;
 

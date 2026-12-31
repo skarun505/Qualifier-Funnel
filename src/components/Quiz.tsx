@@ -34,7 +34,6 @@ export function Quiz({
 }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [numberDraft, setNumberDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<EvaluateResponse | null>(null);
@@ -50,12 +49,7 @@ export function Quiz({
 
   const current = questions[index];
   const total = questions.length;
-
-  useEffect(() => {
-    if (current?.type === "number") {
-      setNumberDraft(answers[current.id] ?? "");
-    }
-  }, [current, answers]);
+  const numberDraft = current?.type === "number" ? (answers[current.id] ?? "") : "";
 
   async function submitAnswers(
     finalAnswers: Record<string, string>,
@@ -187,7 +181,8 @@ export function Quiz({
             max={100}
             value={numberDraft}
             onChange={(e) => {
-              setNumberDraft(e.target.value);
+              const val = e.target.value;
+              setAnswers((prev) => ({ ...prev, [current.id]: val }));
               if (error) setError(null);
             }}
             placeholder="e.g. 24"
