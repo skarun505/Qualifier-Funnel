@@ -11,6 +11,9 @@ interface OtherProgram {
   bank: string;
   name: string;
   role: string;
+  ctc: string;
+  fee: string;
+  duration: string;
 }
 
 interface EvaluateResponse {

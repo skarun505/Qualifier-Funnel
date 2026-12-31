@@ -25,6 +25,9 @@ export default async function ProgramCheckPage({
       bank: p.bank,
       name: p.name,
       role: p.role,
+      ctc: p.ctc,
+      fee: p.fee,
+      duration: p.duration,
     }));
 
   return (
