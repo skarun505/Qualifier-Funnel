@@ -1,9 +1,10 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { captureUtm } from "@/lib/utm";
 import { trackEvent } from "@/lib/track";
+import { logFunnelEvent } from "@/lib/analyticsClient";
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
@@ -45,9 +46,15 @@ export function Pixel() {
 }
 
 export function TrackViewContent({ program }: { program: string }) {
+  const loggedRef = useRef(false);
+
   useEffect(() => {
     captureUtm();
     trackEvent("ViewContent", program);
+    if (!loggedRef.current) {
+      loggedRef.current = true;
+      logFunnelEvent("page_view", program);
+    }
   }, [program]);
 
   return null;

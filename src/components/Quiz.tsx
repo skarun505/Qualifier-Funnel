@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PublicQuestion } from "@/lib/types";
 import { captureUtm, readUtm } from "@/lib/utm";
 import { trackEvent } from "@/lib/track";
+import { getSessionId, logFunnelEvent } from "@/lib/analyticsClient";
 import { Result } from "./Result";
 
 interface OtherProgram {
@@ -47,6 +48,7 @@ export function Quiz({
     if (!startedRef.current) {
       startedRef.current = true;
       trackEvent("QuizStart", slug);
+      logFunnelEvent("quiz_start", slug);
     }
   }, [slug]);
 
@@ -68,6 +70,7 @@ export function Quiz({
         body: JSON.stringify({
           program: slug,
           answers: finalAnswers,
+          sessionId: getSessionId(),
           ...(questionId ? { questionId } : {}),
           utm,
         }),
@@ -126,6 +129,7 @@ export function Quiz({
   if (result) {
     return (
       <Result
+        program={slug}
         eligible={result.eligible}
         reasons={result.reasons}
         redirectUrl={result.redirectUrl}

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { logFunnelEvent } from "@/lib/analyticsClient";
 
 export interface OtherProgram {
   slug: string;
@@ -11,11 +14,13 @@ export interface OtherProgram {
 }
 
 export function Result({
+  program,
   eligible,
   reasons,
   redirectUrl,
   otherPrograms,
 }: {
+  program: string;
   eligible: boolean;
   reasons: string[];
   redirectUrl: string | null;
@@ -41,6 +46,7 @@ export function Result({
         </div>
         <a
           href={redirectUrl}
+          onClick={() => logFunnelEvent("apply_click", program)}
           className="mt-6 block w-full text-center text-white font-semibold text-base py-4 px-6 rounded-sm"
           style={{ backgroundColor: "var(--pass)" }}
         >
@@ -93,6 +99,11 @@ export function Result({
             <li key={p.slug} className={`accent-${p.slug}`}>
               <Link
                 href={`/${p.slug}`}
+                onClick={() =>
+                  logFunnelEvent("cross_sell_click", p.slug, {
+                    fromProgram: program,
+                  })
+                }
                 className="block border border-rule rounded-sm p-4 sm:p-5 bg-paper hover:border-[var(--accent)] transition-colors border-l-4"
                 style={{ borderLeftColor: "var(--accent)" }}
               >
