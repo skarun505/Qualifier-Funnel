@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   if (questionId) {
     const stepResult = evaluateQuestion(p, questionId, answers[questionId]);
     if (!stepResult.eligible) {
-      recordEvent({
+      await recordEvent({
         sessionId: sid,
         type: "quiz_fail",
         program,
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
 
   const result = evaluate(p, answers);
   if (result.eligible) {
-    recordEvent({
+    await recordEvent({
       sessionId: sid,
       type: "quiz_pass",
       program,
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     const firstFailedQ = p.questions.find(
       (q) => !evaluateQuestion(p, q.id, answers[q.id]).eligible
     );
-    recordEvent({
+    await recordEvent({
       sessionId: sid,
       type: "quiz_fail",
       program,

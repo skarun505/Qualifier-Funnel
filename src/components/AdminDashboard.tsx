@@ -183,14 +183,18 @@ export function AdminDashboard() {
             {data ? (
               <span
                 className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold normal-case tracking-normal ${
-                  data.storageMode === "file"
+                  data.storageMode === "supabase"
                     ? "bg-[#EAF7F0] text-[#0F7B4F]"
-                    : "bg-[#FFF4ED] text-[#C2410C]"
+                    : data.storageMode === "file"
+                      ? "bg-[#EEF4FA] text-[#1D4E89]"
+                      : "bg-[#FFF4ED] text-[#C2410C]"
                 }`}
               >
-                {data.storageMode === "file"
-                  ? "Local persistent storage"
-                  : "Serverless temp storage"}
+                {data.storageMode === "supabase"
+                  ? "Supabase Postgres (permanent)"
+                  : data.storageMode === "file"
+                    ? "Local persistent storage"
+                    : "Serverless temp storage"}
               </span>
             ) : null}
           </div>

@@ -73,7 +73,7 @@ export interface DailyPoint {
 }
 
 export interface AnalyticsSummary {
-  storageMode: "file" | "ephemeral";
+  storageMode: "supabase" | "file" | "ephemeral";
   totalEvents: number;
   range: string;
   programFilter: string;

@@ -55,7 +55,7 @@ export async function GET(req: Request) {
   const program = url.searchParams.get("program") ?? "all";
   const format = url.searchParams.get("format");
 
-  const summary = buildAnalyticsSummary(readEvents(), {
+  const summary = buildAnalyticsSummary(await readEvents(), {
     range,
     program,
     storageMode: getStorageMode(),

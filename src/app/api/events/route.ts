@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unknown program" }, { status: 404 });
   }
 
-  recordEvent({
+  await recordEvent({
     sessionId,
     type,
     program,

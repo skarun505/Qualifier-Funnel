@@ -35,7 +35,7 @@ export function buildAnalyticsSummary(
   options: {
     range?: string;
     program?: string;
-    storageMode: "file" | "ephemeral";
+    storageMode: "supabase" | "file" | "ephemeral";
     nowMs?: number;
   }
 ): AnalyticsSummary {

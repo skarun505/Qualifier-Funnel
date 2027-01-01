@@ -2,27 +2,37 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import crypto from "node:crypto";
-import type { AnalyticsEvent } from "./analyticsTypes";
+import type { AnalyticsEvent, AnalyticsEventType } from "./analyticsTypes";
+
+export type StorageMode = "supabase" | "file" | "ephemeral";
 
 const LOCAL_DIR = path.join(process.cwd(), ".data");
 const LOCAL_FILE = path.join(LOCAL_DIR, "events.json");
 const TMP_FILE = path.join(os.tmpdir(), "qualifier-funnel-events.json");
+const PAGE_SIZE = 1000;
 
 let memoryCache: AnalyticsEvent[] | null = null;
 let resolvedMode: "file" | "ephemeral" | null = null;
 let resolvedPath: string | null = null;
 
-function resolveStorage(): { filePath: string; mode: "file" | "ephemeral" } {
+function getSupabaseConfig(): { url: string; key: string } | null {
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) return null;
+  return { url, key };
+}
+
+function resolveLocalStorage(): { filePath: string; mode: "file" | "ephemeral" } {
   if (resolvedPath && resolvedMode) {
     return { filePath: resolvedPath, mode: resolvedMode };
   }
   try {
-    if (!fs.existsSync(LOCAL_DIR)) {
-      fs.mkdirSync(LOCAL_DIR, { recursive: true });
+    if (!fs.existsSync(/*turbopackIgnore: true*/ LOCAL_DIR)) {
+      fs.mkdirSync(/*turbopackIgnore: true*/ LOCAL_DIR, { recursive: true });
     }
     const probe = path.join(LOCAL_DIR, ".write-test");
-    fs.writeFileSync(probe, "ok", "utf8");
-    fs.unlinkSync(probe);
+    fs.writeFileSync(/*turbopackIgnore: true*/ probe, "ok", "utf8");
+    fs.unlinkSync(/*turbopackIgnore: true*/ probe);
     resolvedPath = LOCAL_FILE;
     resolvedMode = "file";
     return { filePath: LOCAL_FILE, mode: "file" };
@@ -33,16 +43,45 @@ function resolveStorage(): { filePath: string; mode: "file" | "ephemeral" } {
   }
 }
 
-export function getStorageMode(): "file" | "ephemeral" {
-  return resolveStorage().mode;
+export function getStorageMode(): StorageMode {
+  if (getSupabaseConfig()) return "supabase";
+  return resolveLocalStorage().mode;
 }
 
-export function readEvents(): AnalyticsEvent[] {
+interface SupabaseRow {
+  id: string;
+  session_id: string;
+  type: AnalyticsEventType;
+  program: string;
+  from_program: string | null;
+  question_id: string | null;
+  reason: string | null;
+  campaign: string | null;
+  source: string | null;
+  at: string;
+}
+
+function rowToEvent(r: SupabaseRow): AnalyticsEvent {
+  return {
+    id: r.id,
+    sessionId: r.session_id,
+    type: r.type,
+    program: r.program,
+    at: r.at,
+    ...(r.from_program ? { fromProgram: r.from_program } : {}),
+    ...(r.question_id ? { questionId: r.question_id } : {}),
+    ...(r.reason ? { reason: r.reason } : {}),
+    ...(r.campaign ? { campaign: r.campaign } : {}),
+    ...(r.source ? { source: r.source } : {}),
+  };
+}
+
+function readLocalEvents(): AnalyticsEvent[] {
   if (memoryCache) return memoryCache;
-  const { filePath } = resolveStorage();
+  const { filePath } = resolveLocalStorage();
   try {
-    if (fs.existsSync(filePath)) {
-      const raw = fs.readFileSync(filePath, "utf8");
+    if (fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
+      const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8");
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
         memoryCache = parsed as AnalyticsEvent[];
@@ -50,25 +89,56 @@ export function readEvents(): AnalyticsEvent[] {
       }
     }
   } catch {
-    // ignore read errors, return empty
+    // ignore read errors
   }
   memoryCache = [];
   return memoryCache;
 }
 
-function persistEvents(events: AnalyticsEvent[]) {
+function persistLocalEvents(events: AnalyticsEvent[]) {
   memoryCache = events;
-  const { filePath } = resolveStorage();
+  const { filePath } = resolveLocalStorage();
   try {
-    fs.writeFileSync(filePath, JSON.stringify(events), "utf8");
+    fs.writeFileSync(/*turbopackIgnore: true*/ filePath, JSON.stringify(events), "utf8");
   } catch {
-    // keep in memory even if disk write fails
+    // keep in memory if disk write fails
   }
 }
 
-export function recordEvent(
+export async function readEvents(): Promise<AnalyticsEvent[]> {
+  const sb = getSupabaseConfig();
+  if (!sb) return readLocalEvents();
+
+  const all: AnalyticsEvent[] = [];
+  let offset = 0;
+
+  while (true) {
+    const res = await fetch(
+      `${sb.url}/rest/v1/funnel_events?select=*&order=at.asc&limit=${PAGE_SIZE}&offset=${offset}`,
+      {
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+        },
+        cache: "no-store",
+      }
+    );
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`Supabase read failed (${res.status}): ${text}`);
+    }
+    const rows = (await res.json()) as SupabaseRow[];
+    for (const r of rows) all.push(rowToEvent(r));
+    if (rows.length < PAGE_SIZE) break;
+    offset += PAGE_SIZE;
+  }
+
+  return all;
+}
+
+export async function recordEvent(
   input: Omit<AnalyticsEvent, "id" | "at"> & { at?: string }
-): AnalyticsEvent {
+): Promise<AnalyticsEvent> {
   const evt: AnalyticsEvent = {
     id: crypto.randomUUID(),
     at: input.at ?? new Date().toISOString(),
@@ -81,8 +151,42 @@ export function recordEvent(
     ...(input.campaign ? { campaign: input.campaign.slice(0, 120) } : {}),
     ...(input.source ? { source: input.source.slice(0, 80) } : {}),
   };
-  const events = readEvents();
-  events.push(evt);
-  persistEvents(events);
+
+  const sb = getSupabaseConfig();
+  if (!sb) {
+    const events = readLocalEvents();
+    events.push(evt);
+    persistLocalEvents(events);
+    return evt;
+  }
+
+  const res = await fetch(`${sb.url}/rest/v1/funnel_events`, {
+    method: "POST",
+    headers: {
+      apikey: sb.key,
+      Authorization: `Bearer ${sb.key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      id: evt.id,
+      session_id: evt.sessionId,
+      type: evt.type,
+      program: evt.program,
+      from_program: evt.fromProgram ?? null,
+      question_id: evt.questionId ?? null,
+      reason: evt.reason ?? null,
+      campaign: evt.campaign ?? null,
+      source: evt.source ?? null,
+      at: evt.at,
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    console.error(`Supabase insert failed (${res.status}): ${text}`);
+    // Do not crash user-facing funnel flow on logging error
+  }
+
   return evt;
 }
