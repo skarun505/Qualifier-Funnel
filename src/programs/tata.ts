@@ -53,14 +53,14 @@ export const tata: Program = {
       "no"
     ),
     yesNo(
-      "fee",
-      "Can you pay ₹99,000 + GST (two instalments or loan)?",
-      "You must be able to pay the program fee of ₹99,000 + GST via two instalments or a loan."
-    ),
-    yesNo(
       "campus",
       "Can you attend 1 month of training in Bengaluru?",
       "This program requires attending 1 month of training in Bengaluru."
+    ),
+    yesNo(
+      "relocate",
+      "Are you open to a posting anywhere in India?",
+      "This program requires openness to a posting anywhere in India."
     ),
     yesNo(
       "role",
@@ -68,9 +68,9 @@ export const tata: Program = {
       "This program requires readiness for a frontline insurance sales role with targets."
     ),
     yesNo(
-      "relocate",
-      "Are you open to a posting anywhere in India?",
-      "This program requires openness to a posting anywhere in India."
+      "fee",
+      "Can you pay ₹99,000 + GST (two instalments or loan)?",
+      "You must be able to pay the program fee of ₹99,000 + GST via two instalments or a loan."
     ),
   ],
 };

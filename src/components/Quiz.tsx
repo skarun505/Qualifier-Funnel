@@ -20,6 +20,7 @@ interface OtherProgram {
 interface EvaluateResponse {
   eligible: boolean;
   reasons: string[];
+  failedQuestionId?: string | null;
   redirectUrl: string | null;
 }
 
@@ -132,6 +133,7 @@ export function Quiz({
         program={slug}
         eligible={result.eligible}
         reasons={result.reasons}
+        failedQuestionId={result.failedQuestionId ?? null}
         redirectUrl={result.redirectUrl}
         otherPrograms={otherPrograms}
       />

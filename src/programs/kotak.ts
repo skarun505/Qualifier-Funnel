@@ -60,11 +60,6 @@ export const kotak: Program = {
       "This program requires strong business conversation skills in both English and Hindi."
     ),
     yesNo(
-      "fee",
-      "Can you pay ₹1,00,000 + GST?",
-      "You must be able to pay the program fee of ₹1,00,000 + GST."
-    ),
-    yesNo(
       "stay",
       "Can you attend in Mumbai and Thane, arranging your own stay?",
       "This program is non-residential and requires attending in Mumbai and Thane while arranging your own stay."
@@ -73,6 +68,11 @@ export const kotak: Program = {
       "role",
       "Are you ready for a customer relationship role?",
       "This program requires readiness for a customer relationship role."
+    ),
+    yesNo(
+      "fee",
+      "Can you pay ₹1,00,000 + GST?",
+      "You must be able to pay the program fee of ₹1,00,000 + GST."
     ),
   ],
 };

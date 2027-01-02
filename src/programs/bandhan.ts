@@ -53,14 +53,14 @@ export const bandhan: Program = {
       "This program requires a graduation score of 50% or above."
     ),
     yesNo(
-      "fee",
-      "Can you pay ₹2,00,000 + GST upfront (own funds or loan)?",
-      "You must be able to pay the upfront program fee of ₹2,00,000 + GST via own funds or a loan."
-    ),
-    yesNo(
       "campus",
       "Can you attend 3 months of in-campus training?",
       "This program requires attending 3 months of in-campus training."
+    ),
+    yesNo(
+      "relocate",
+      "Can you work at a location outside your hometown?",
+      "This program requires willingness to work at a location outside your hometown."
     ),
     yesNo(
       "role",
@@ -68,9 +68,9 @@ export const bandhan: Program = {
       "This program requires comfort with branch banking and sales targets."
     ),
     yesNo(
-      "relocate",
-      "Can you work at a location outside your hometown?",
-      "This program requires willingness to work at a location outside your hometown."
+      "fee",
+      "Can you pay ₹2,00,000 + GST upfront (own funds or loan)?",
+      "You must be able to pay the upfront program fee of ₹2,00,000 + GST via own funds or a loan."
     ),
   ],
 };

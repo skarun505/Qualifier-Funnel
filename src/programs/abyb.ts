@@ -84,14 +84,14 @@ export const abyb: Program = {
       "no"
     ),
     yesNo(
-      "fee",
-      "Can you pay ₹2,45,763 + GST (own funds or loan)?",
-      "You must be able to pay the program fee of ₹2,45,763 + GST via own funds or a loan."
-    ),
-    yesNo(
       "role",
       "Are you ready for a sales role, posted anywhere in India?",
       "This program requires readiness for a sales role with posting anywhere in India."
+    ),
+    yesNo(
+      "fee",
+      "Can you pay ₹2,45,763 + GST (own funds or loan)?",
+      "You must be able to pay the program fee of ₹2,45,763 + GST via own funds or a loan."
     ),
   ],
 };

@@ -13,16 +13,99 @@ export interface OtherProgram {
   duration: string;
 }
 
+const FEE_AMOUNT: Record<string, number> = {
+  hdfc: 75000,
+  tata: 99000,
+  kotak: 100000,
+  bandhan: 200000,
+  abyb: 245763,
+};
+
+const NO_MARKS_CUTOFF = new Set(["tata", "hdfc"]);
+const NO_CIBIL_OR_ARREARS = new Set(["hdfc", "tata", "bandhan", "kotak"]);
+
+function rankAlternatives(
+  others: OtherProgram[],
+  failedQuestionId?: string | null
+): { items: (OtherProgram & { tag?: string })[]; hint: string } {
+  const byFee = (a: OtherProgram, b: OtherProgram) =>
+    (FEE_AMOUNT[a.slug] ?? 999999) - (FEE_AMOUNT[b.slug] ?? 999999);
+
+  if (failedQuestionId === "fee") {
+    const sorted = [...others].sort(byFee);
+    return {
+      hint: "Sorted by lowest program fee first so you can pick a more affordable option.",
+      items: sorted.map((p, i) => ({
+        ...p,
+        tag: i === 0 ? "Lowest Fee Option" : i === 1 ? "Low Fee" : undefined,
+      })),
+    };
+  }
+
+  if (failedQuestionId === "marks") {
+    const sorted = [...others].sort((a, b) => {
+      const aOk = NO_MARKS_CUTOFF.has(a.slug) ? 0 : 1;
+      const bOk = NO_MARKS_CUTOFF.has(b.slug) ? 0 : 1;
+      if (aOk !== bOk) return aOk - bOk;
+      return byFee(a, b);
+    });
+    return {
+      hint: "Programs without a 50% graduation cutoff are shown first.",
+      items: sorted.map((p) => ({
+        ...p,
+        tag: NO_MARKS_CUTOFF.has(p.slug) ? "No 50% Cutoff" : undefined,
+      })),
+    };
+  }
+
+  if (failedQuestionId === "cibil" || failedQuestionId === "arrears") {
+    const sorted = [...others].sort((a, b) => {
+      const aOk = NO_CIBIL_OR_ARREARS.has(a.slug) ? 0 : 1;
+      const bOk = NO_CIBIL_OR_ARREARS.has(b.slug) ? 0 : 1;
+      if (aOk !== bOk) return aOk - bOk;
+      return byFee(a, b);
+    });
+    return {
+      hint: "Alternative programs with different eligibility rules are listed first.",
+      items: sorted.map((p, i) => ({
+        ...p,
+        tag: i === 0 ? "Recommended Match" : undefined,
+      })),
+    };
+  }
+
+  if (failedQuestionId === "relative") {
+    const sorted = [...others].sort(byFee);
+    return {
+      hint: "Your relative rule applies only to that organization — you can apply to any program below.",
+      items: sorted.map((p, i) => ({
+        ...p,
+        tag: i === 0 ? "Eligible Alternative" : undefined,
+      })),
+    };
+  }
+
+  return {
+    hint: "Each program has different age, fee, and location criteria. Tap any program below to review details and check eligibility.",
+    items: [...others].sort(byFee).map((p, i) => ({
+      ...p,
+      tag: i === 0 ? "Lowest Fee Option" : undefined,
+    })),
+  };
+}
+
 export function Result({
   program,
   eligible,
   reasons,
+  failedQuestionId,
   redirectUrl,
   otherPrograms,
 }: {
   program: string;
   eligible: boolean;
   reasons: string[];
+  failedQuestionId?: string | null;
   redirectUrl: string | null;
   otherPrograms: OtherProgram[];
 }) {
@@ -56,11 +139,11 @@ export function Result({
     );
   }
 
+  const ranked = rankAlternatives(otherPrograms, failedQuestionId);
+
   return (
     <section className="py-6 sm:py-8">
-      <div
-        className="border border-stop/25 bg-[#FDF3F2] rounded-sm p-4 sm:p-5"
-      >
+      <div className="border border-stop/25 bg-[#FDF3F2] rounded-sm p-4 sm:p-5">
         <p className="text-xs font-semibold uppercase tracking-wider text-stop">
           Not eligible for this program
         </p>
@@ -84,18 +167,13 @@ export function Result({
       </div>
 
       <div className="mt-8">
-        <div className="flex items-baseline justify-between gap-2 mb-1">
-          <h2 className="text-lg sm:text-xl font-bold text-ink">
-            Explore other programs you may qualify for
-          </h2>
-        </div>
-        <p className="text-sm text-ink/70 mb-4">
-          Each program has different age, fee, and location criteria. Tap any
-          program below to review details and check eligibility.
-        </p>
+        <h2 className="text-lg sm:text-xl font-bold text-ink">
+          Explore other programs you may qualify for
+        </h2>
+        <p className="text-sm text-ink/70 mt-1 mb-4">{ranked.hint}</p>
 
         <ul className="space-y-4">
-          {otherPrograms.map((p) => (
+          {ranked.items.map((p) => (
             <li key={p.slug} className={`accent-${p.slug}`}>
               <Link
                 href={`/${p.slug}`}
@@ -109,12 +187,19 @@ export function Result({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p
-                      className="text-xs font-semibold uppercase tracking-wider"
-                      style={{ color: "var(--accent)" }}
-                    >
-                      {p.bank}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p
+                        className="text-xs font-semibold uppercase tracking-wider"
+                        style={{ color: "var(--accent)" }}
+                      >
+                        {p.bank}
+                      </p>
+                      {p.tag ? (
+                        <span className="px-2 py-0.5 text-[11px] font-semibold rounded-sm bg-[#EAF7F0] text-[#0F7B4F]">
+                          {p.tag}
+                        </span>
+                      ) : null}
+                    </div>
                     <h3 className="mt-0.5 text-lg font-bold text-ink leading-snug">
                       {p.name}
                     </h3>

@@ -64,14 +64,14 @@ export const hdfc: Program = {
       "no"
     ),
     yesNo(
-      "fee",
-      "Can you pay ₹75,000 + GST (own funds or loan)?",
-      "You must be able to pay the program fee of ₹75,000 + GST via own funds or a loan."
-    ),
-    yesNo(
       "campus",
       "Can you attend 1 month of residential training in Bengaluru?",
       "This program requires attending 1 month of residential training at the Bengaluru campus."
+    ),
+    yesNo(
+      "relocate",
+      "Are you open to a posting anywhere in India?",
+      "This program requires openness to a posting anywhere in India."
     ),
     yesNo(
       "role",
@@ -79,9 +79,9 @@ export const hdfc: Program = {
       "This program requires readiness for an insurance sales role with targets."
     ),
     yesNo(
-      "relocate",
-      "Are you open to a posting anywhere in India?",
-      "This program requires openness to a posting anywhere in India."
+      "fee",
+      "Can you pay ₹75,000 + GST (own funds or loan)?",
+      "You must be able to pay the program fee of ₹75,000 + GST via own funds or a loan."
     ),
   ],
 };

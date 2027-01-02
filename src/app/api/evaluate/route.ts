@@ -53,10 +53,20 @@ export async function POST(req: Request) {
         }).catch(() => {});
       }
     }
-    return NextResponse.json({ ...stepResult, redirectUrl: null });
+    return NextResponse.json({
+      ...stepResult,
+      failedQuestionId: stepResult.eligible ? null : questionId,
+      redirectUrl: null,
+    });
   }
 
   const result = evaluate(p, answers);
+  const firstFailedQ = result.eligible
+    ? null
+    : p.questions.find(
+        (q) => !evaluateQuestion(p, q.id, answers[q.id]).eligible
+      ) ?? null;
+
   if (result.eligible) {
     await recordEvent({
       sessionId: sid,
@@ -66,9 +76,6 @@ export async function POST(req: Request) {
       ...(utm.utm_source ? { source: utm.utm_source } : {}),
     });
   } else {
-    const firstFailedQ = p.questions.find(
-      (q) => !evaluateQuestion(p, q.id, answers[q.id]).eligible
-    );
     await recordEvent({
       sessionId: sid,
       type: "quiz_fail",
@@ -95,6 +102,7 @@ export async function POST(req: Request) {
   }
   return NextResponse.json({
     ...result,
+    failedQuestionId: firstFailedQ?.id ?? null,
     redirectUrl: result.eligible ? buildRedirect(p.targetUrl, p.source, utm) : null,
   });
 }

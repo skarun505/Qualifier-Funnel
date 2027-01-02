@@ -765,33 +765,49 @@ export function AdminDashboard() {
                 <table className="w-full text-sm text-left">
                   <thead className="bg-ink/[0.03] text-xs uppercase tracking-wider text-ink/60 border-b border-rule">
                     <tr>
-                      <th className="px-5 py-2.5 font-semibold">Campaign</th>
-                      <th className="px-3 py-2.5 font-semibold text-right">Entered</th>
-                      <th className="px-3 py-2.5 font-semibold text-right">Passed</th>
-                      <th className="px-3 py-2.5 font-semibold text-right">Rejected</th>
-                      <th className="px-5 py-2.5 font-semibold text-right">Pass %</th>
+                      <th className="px-4 py-2.5 font-semibold">Campaign</th>
+                      <th className="px-2.5 py-2.5 font-semibold text-right">In</th>
+                      <th className="px-2.5 py-2.5 font-semibold text-right">Pass</th>
+                      <th className="px-2.5 py-2.5 font-semibold text-right">Fail</th>
+                      <th className="px-2.5 py-2.5 font-semibold text-right">Pass %</th>
+                      <th className="px-4 py-2.5 font-semibold text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-rule">
-                    {data.campaigns.map((c) => (
-                      <tr key={c.campaign}>
-                        <td className="px-5 py-3 font-medium text-ink truncate max-w-[200px]">
-                          {c.campaign}
-                        </td>
-                        <td className="px-3 py-3 text-right tabular-nums">
-                          {c.entered}
-                        </td>
-                        <td className="px-3 py-3 text-right text-pass font-semibold tabular-nums">
-                          {c.passed}
-                        </td>
-                        <td className="px-3 py-3 text-right text-stop tabular-nums">
-                          {c.rejected}
-                        </td>
-                        <td className="px-5 py-3 text-right font-semibold tabular-nums">
-                          {c.passRate}%
-                        </td>
-                      </tr>
-                    ))}
+                    {data.campaigns.map((c) => {
+                      const signal =
+                        c.started >= 3 && c.passRate >= 20
+                          ? { label: "Scale", cls: "bg-[#EAF7F0] text-[#0F7B4F]" }
+                          : c.started >= 5 && c.passRate < 10
+                            ? { label: "Pause / Fix", cls: "bg-[#FDF3F2] text-[#B3261E]" }
+                            : { label: "Testing", cls: "bg-ink/8 text-ink/70" };
+                      return (
+                        <tr key={c.campaign}>
+                          <td className="px-4 py-3 font-medium text-ink truncate max-w-[180px]">
+                            {c.campaign}
+                          </td>
+                          <td className="px-2.5 py-3 text-right tabular-nums">
+                            {c.entered}
+                          </td>
+                          <td className="px-2.5 py-3 text-right text-pass font-semibold tabular-nums">
+                            {c.passed}
+                          </td>
+                          <td className="px-2.5 py-3 text-right text-stop tabular-nums">
+                            {c.rejected}
+                          </td>
+                          <td className="px-2.5 py-3 text-right font-semibold tabular-nums">
+                            {c.passRate}%
+                          </td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-sm text-[11px] font-semibold ${signal.cls}`}
+                            >
+                              {signal.label}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
