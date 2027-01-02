@@ -12,6 +12,8 @@ export const tata: Program = {
   fee: "₹99,000 + GST",
   feeNote:
     "Refunded in tranches: 50% of the fee after year 1, then 50% of the remaining fee after year 2.",
+  totalStipend: "₹21,000",
+  stipendNote: "Earned during 2 months of training + fee refund in tranches",
   duration: "2 months",
   location: "Bengaluru campus, then PAN India",
   stages: [

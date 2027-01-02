@@ -37,6 +37,24 @@ export function ProgramHero({ program }: { program: Program }) {
         </div>
       </div>
 
+      {program.totalStipend ? (
+        <div
+          className="mt-4 border border-pass/25 bg-[#F2FBF6] rounded-sm px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
+        >
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-pass">
+              Earn While You Train (Stipend)
+            </p>
+            {program.stipendNote ? (
+              <p className="text-xs text-ink/75 mt-0.5">{program.stipendNote}</p>
+            ) : null}
+          </div>
+          <p className="text-lg sm:text-xl font-bold text-pass whitespace-nowrap">
+            {program.totalStipend}
+          </p>
+        </div>
+      ) : null}
+
       <HeroCta slug={program.slug} />
     </header>
   );

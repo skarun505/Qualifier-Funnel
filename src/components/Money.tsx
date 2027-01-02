@@ -20,6 +20,19 @@ export function Money({ program }: { program: Program }) {
           </p>
           <p className="mt-1 text-lg font-bold text-ink">{program.fee}</p>
         </div>
+        {program.totalStipend ? (
+          <div className="py-3.5">
+            <p className="text-xs font-medium uppercase tracking-wider text-pass">
+              Total Training Stipend
+            </p>
+            <p className="mt-1 text-lg font-bold text-pass">
+              {program.totalStipend}
+            </p>
+            {program.stipendNote ? (
+              <p className="mt-0.5 text-sm text-ink/75">{program.stipendNote}</p>
+            ) : null}
+          </div>
+        ) : null}
         {program.feeNote ? (
           <div className="py-3.5">
             <p className="text-xs font-medium uppercase tracking-wider text-ink/60">

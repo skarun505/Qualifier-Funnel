@@ -25,6 +25,8 @@ export interface Program {
   ctc: string;
   fee: string;
   feeNote?: string;
+  totalStipend?: string;
+  stipendNote?: string;
   duration: string;
   location: string;
   stages: { title: string; length: string; detail: string }[];

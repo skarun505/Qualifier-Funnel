@@ -12,6 +12,8 @@ export const bandhan: Program = {
   fee: "₹2,00,000 + GST",
   feeNote:
     "Reimbursed by the bank: 50% after 1 year and 50% after 2 years of service. Clawback terms apply.",
+  totalStipend: "₹60,000",
+  stipendNote: "Plus 100% fee reimbursement over 2 years (terms apply)",
   duration: "6 months",
   location: "PAN India",
   stages: [

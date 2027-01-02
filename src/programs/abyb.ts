@@ -10,6 +10,8 @@ export const abyb: Program = {
   role: "Assistant Manager (sales)",
   ctc: "₹4.42 LPA (includes variable pay and benefits)",
   fee: "₹2,45,763 + GST",
+  totalStipend: "₹20,000 + OJT salary",
+  stipendNote: "₹5,000/month during 4 months campus training, then salary during OJT",
   duration: "12 months",
   location: "Bengaluru campus, then PAN India",
   stages: [

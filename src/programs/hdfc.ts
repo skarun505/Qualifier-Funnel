@@ -12,6 +12,8 @@ export const hdfc: Program = {
   fee: "₹75,000 + GST",
   feeNote:
     "Total ₹88,500 inclusive of 18% GST (includes ₹10,000 non-refundable registration fee to block the seat). Education loan options available for eligible candidates.",
+  totalStipend: "₹1,30,000 + incentives",
+  stipendNote: "Earned across 8 months of training & paid internship",
   duration: "8 months",
   location: "Bengaluru campus, then PAN India",
   stages: [
