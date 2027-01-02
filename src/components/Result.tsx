@@ -13,12 +13,13 @@ export interface OtherProgram {
   duration: string;
 }
 
+// Approximate GST-inclusive totals for honest lowest-fee sorting
 const FEE_AMOUNT: Record<string, number> = {
-  hdfc: 75000,
-  tata: 99000,
-  kotak: 100000,
-  bandhan: 200000,
-  abyb: 245763,
+  hdfc: 116820,     // ₹1,16,820 incl. GST (zero net cost via ₹1.3L stipend)
+  tata: 116820,     // ₹99,000 + 18% GST = ₹1,16,820
+  kotak: 118000,    // ₹1,00,000 + 18% GST = ₹1,18,000
+  bandhan: 236000,  // ₹2,00,000 + 18% GST = ₹2,36,000
+  abyb: 290000,     // ₹2,45,763 + 18% GST ≈ ₹2,90,000
 };
 
 const NO_MARKS_CUTOFF = new Set(["tata", "hdfc"]);

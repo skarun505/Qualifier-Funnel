@@ -9,11 +9,12 @@ export const hdfc: Program = {
   targetUrl: "https://hdfclife.manipalbfsi.com/hdfc-lsap/",
   role: "Corporate Agency Manager / Financial Planning Manager / BDM",
   ctc: "₹4.00 LPA + incentives",
-  fee: "₹75,000 + GST",
+  fee: "₹1,16,820 (incl. GST)",
   feeNote:
-    "Total ₹88,500 inclusive of 18% GST (includes ₹10,000 non-refundable registration fee to block the seat). Education loan options available for eligible candidates.",
+    "Includes 1-month campus residential accommodation, boarding, training material, and certification. Zero Net Cost: earn back ₹1,30,000 in total stipends during your 8-month training, fully recovering your program investment before full-time placement.",
   totalStipend: "₹1,30,000 + incentives",
-  stipendNote: "Earned across 8 months of training & paid internship",
+  stipendNote:
+    "Zero Net Cost: earn back ₹1,30,000 in 8 months, fully recovering your fee before placement",
   duration: "8 months",
   location: "Bengaluru campus, then PAN India",
   stages: [
@@ -82,8 +83,8 @@ export const hdfc: Program = {
     ),
     yesNo(
       "fee",
-      "Can you pay ₹75,000 + GST (own funds or loan)?",
-      "You must be able to pay the program fee of ₹75,000 + GST via own funds or a loan."
+      "Can you pay ₹1,16,820 inclusive of GST (own funds or loan)?",
+      "You must be able to pay the program fee of ₹1,16,820 (inclusive of GST) via own funds or a loan."
     ),
   ],
 };
