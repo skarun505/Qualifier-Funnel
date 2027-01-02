@@ -5,6 +5,29 @@ import { useSyncExternalStore } from "react";
 
 const noopSubscribe = () => () => {};
 
+export function HeroCta({ slug }: { slug: string }) {
+  const search = useSyncExternalStore(
+    noopSubscribe,
+    () => window.location.search || "",
+    () => ""
+  );
+
+  return (
+    <div className="mt-6">
+      <Link
+        href={`/${slug}/check${search}`}
+        className="block w-full text-center text-white font-semibold text-base py-3.5 px-6 rounded-sm"
+        style={{ backgroundColor: "var(--accent)" }}
+      >
+        Check my eligibility &rarr;
+      </Link>
+      <p className="mt-2 text-center text-xs text-ink/60">
+        Takes 30 seconds &middot; No phone number or email required
+      </p>
+    </div>
+  );
+}
+
 export function StickyCta({ slug }: { slug: string }) {
   const search = useSyncExternalStore(
     noopSubscribe,

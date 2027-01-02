@@ -1,4 +1,5 @@
 import type { Program } from "@/lib/types";
+import { HeroCta } from "./StickyCta";
 
 export function ProgramHero({ program }: { program: Program }) {
   return (
@@ -30,8 +31,13 @@ export function ProgramHero({ program }: { program: Program }) {
           <p className="mt-1 text-xl sm:text-2xl font-bold text-ink leading-snug">
             {program.fee}
           </p>
+          <p className="mt-1 text-xs font-medium text-pass">
+            Pay only after selection &amp; offer letter
+          </p>
         </div>
       </div>
+
+      <HeroCta slug={program.slug} />
     </header>
   );
 }
